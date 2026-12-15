@@ -232,8 +232,11 @@ def main():
         before = S().count('.log> ')
         d.keys('\x15')
         cmds('/logsearch 12:34\r')
+        # Laukiam atsakymo, ne fiksuoto miego (lėtas CI). Kiekis gali ir
+        # sumažėti — naujos eilutės nustumia senus atitikmenis už ekrano.
+        driver.wait_until(lambda: 'nieko nerasta: 12:34' in S(), timeout=8)
         t = S()
-        ok = t.count('.log> ') == before and 'nieko nerasta' in t
+        ok = t.count('.log> ') <= before and 'nieko nerasta: 12:34' in t
         return ok, 'timestamp eilutės neatitiko (seni atitikmenys nepakartojo)' \
             if ok else '.log> kiekis %d→%d' % (before, t.count('.log> '))
 
@@ -255,7 +258,8 @@ def main():
         cpath = os.path.join(CFG, 'config')
         before = open(cpath).read()
         d.keys('/set timestamps taip\r')
-        time.sleep(0.5)
+        driver.wait_until(lambda: 'Reikšmė turi būti true/false' in S(), timeout=8)
+        time.sleep(0.3)         # duodam laiko (neturėtam) įrašui — tikrinam, kad jo nėra
         t = S()
         after = open(cpath).read()
         ok = ('Reikšmė turi būti true/false' in t
@@ -268,8 +272,13 @@ def main():
         goto_srv()
         d.keys('\x15')
         cmds('/set ts_format 15:04:05\r')
+        cpath = os.path.join(CFG, 'config')
+        # Laukiam pranešimo IR įrašo į failą (lėtame CI 0,4 s neužtekdavo).
+        driver.wait_until(lambda: 'nustatymas: ts_format' in S()
+                          and 'ts_format=15:04:05' in open(cpath).read(),
+                          timeout=8)
         t = S()
-        cfg = open(os.path.join(CFG, 'config')).read()
+        cfg = open(cpath).read()
         ok = ('nustatymas: ts_format' in t and 'ts_format=15:04:05' in cfg)
         cmds('/set ts_format 15:04\r')       # grąžinam atgal
         return ok, 'ts_format live + write-back' if ok else t[-300:]

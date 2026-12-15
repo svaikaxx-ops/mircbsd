@@ -97,6 +97,22 @@ class Driver:
 
     def keys(self, text):
         self.send(text.encode('utf-8'))
+        if '\r' in text:
+            self.wait_input_consumed()
+
+    def wait_input_consumed(self, timeout=3):
+        """Laukia, kol mircBSD apdoros Enter (įvesties eilutė vėl tuščia).
+
+        Klientas vieną read() su >1 Enter laiko įklijavimu ir jo nevykdo
+        (src/input/mod.rs `split_key_events`). Lėtame CI dvi iš eilės
+        siųstos komandos (`/set …\r` + `/win 2\r`) susiliedavo į vieną
+        skaitymą — antroji dingdavo įklijavimo patvirtinime. Todėl kitos
+        komandos nesiunčiam, kol ankstesnė neapdorota. Ne visada eilutė
+        tampa „>“ (paieškos laukas, patvirtinimai) — tada tik laukiam
+        `timeout` ir tęsiam, patikra pati nuspręs."""
+        last = self.screen.rows - 1
+        wait_until(lambda: self.screen.line(last).rstrip() == '>',
+                   timeout=timeout, interval=0.05)
 
     def resize(self, cols, rows):
         """Pakeičia pty dydį ir siunčia SIGWINCH (kaip terminalo langas)."""
