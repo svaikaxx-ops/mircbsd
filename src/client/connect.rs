@@ -435,6 +435,9 @@ fn build_tls_config_with_pin(
     key_path: &str,
     expected: Option<String>,
 ) -> Result<(Arc<ClientConfig>, Arc<AtomicBool>), String> {
+    // rustls 0.23.48+: ring pasenęs (be post-kvantinio rakto mainų); aws-lc-rs
+    // reikalautų C/cmake ir apsunkintų FreeBSD / kryžminius build'us — kol kas liekame su ring.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let builder = ClientConfig::builder_with_provider(provider.clone())
         .with_protocol_versions(&[&rustls::version::TLS13, &rustls::version::TLS12])
