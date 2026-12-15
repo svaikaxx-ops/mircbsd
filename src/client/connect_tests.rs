@@ -344,6 +344,9 @@ fn tls_server(
         .collect::<Result<Vec<_>, _>>()
         .unwrap();
     let key = PrivateKeyDer::from_pem_slice(TEST_KEY_PEM.as_bytes()).unwrap();
+    // rustls 0.23.48+: ring pasenęs (be post-kvantinio rakto mainų); aws-lc-rs
+    // reikalautų C/cmake ir apsunkintų FreeBSD / kryžminius build'us — kol kas liekame su ring.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let cfg = rustls::ServerConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
@@ -371,6 +374,9 @@ fn first_use_pin_records_that_the_certificate_is_not_ca_signed() {
         .collect::<Result<Vec<_>, _>>()
         .unwrap();
     let name = ServerName::try_from("localhost").unwrap();
+    // rustls 0.23.48+: ring pasenęs (be post-kvantinio rakto mainų); aws-lc-rs
+    // reikalautų C/cmake ir apsunkintų FreeBSD / kryžminius build'us — kol kas liekame su ring.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
 
     // First use (no pin): accepted (TOFU), but flagged as not CA-signed.
