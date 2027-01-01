@@ -351,7 +351,7 @@ impl Client {
                 }
                 _ => {}
             }
-            if matches!(b[5], b'A' | b'B' | b'C' | b'D') {
+            if matches!(b[5], b'A'..=b'D') {
                 self.queue_redraw();
             }
             return;
