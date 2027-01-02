@@ -4,6 +4,19 @@ Visi reikšmingi projektų pakeitimai dokumentuojami čia.
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/); versioning —
 pagal [SemVer](https://semver.org/).
 
+## [0.5.6] – 2027-01-02 – saugumo ir priklausomybių atnaujinimai
+
+### Saugumas
+
+- **`serde_json` 1.0.157** — RUSTSEC-2026-0649 / 0650 (`RawValue` be JSON
+  tikrinimo, steko perpildymas).
+
+### Pakeitimai
+
+- Atnaujintos priklausomybės: `rustls` 0.23.49, `jiff` 1.1.1,
+  `serde` 1.0.230, `libc` 0.2.192. TLS toliau naudoja `ring`.
+- Pataisyta Rust 1.101 Clippy pastaba ir E2E testų nestabilumas lėtame CI.
+
 ## [0.5.5] – 2026-11-17 – telefonui: paslepiamas kanalų sąrašas
 
 ### Nauja
